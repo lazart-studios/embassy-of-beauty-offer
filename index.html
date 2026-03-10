@@ -195,6 +195,68 @@
     .addon-desc { font-size: .8rem; color: var(--text-secondary); }
     .addon-price { font-weight: 600; color: var(--cyan); font-size: 1.05rem; margin-left: 12px; }
 
+    .addon-item.counter-addon {
+      cursor: default;
+      align-items: stretch;
+    }
+
+    .addon-item.counter-addon:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: var(--border);
+    }
+
+    .counter-addon-inner {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      gap: 16px;
+    }
+
+    .counter-addon-main {
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+
+    .counter-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+      padding-left: 12px;
+    }
+
+    .counter-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #151515;
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+
+    .counter-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .counter-value {
+      min-width: 28px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .counter-addon.active {
+      border-color: var(--cyan);
+      background: rgba(12, 192, 223, .08);
+    }
+
     .dependency-note {
       margin-bottom: 26px;
       padding: 14px 16px;
@@ -277,6 +339,8 @@
       .client-name { font-size: 1.5rem; }
       .base-price { flex-direction: column; }
       .addons-grid { grid-template-columns: 1fr; }
+      .counter-addon-inner { flex-direction: column; align-items: stretch; }
+      .counter-controls { justify-content: flex-start; padding-left: 0; }
       .total-section { flex-direction: column; text-align: center; gap: 10px; }
     }
   </style>
@@ -354,6 +418,15 @@
               <div class="addon-price">€100</div>
             </div>
 
+            <div class="addon-item" data-name="Google Analytics + sitemap.xml + robots.txt" data-price="150">
+              <div class="addon-checkbox"></div>
+              <div class="addon-info">
+                <div class="addon-name">Google Analytics + sitemap.xml + robots.txt</div>
+                <div class="addon-desc">Tracking trafic + fișiere SEO tehnice esențiale pentru indexare și monitorizare corectă.</div>
+              </div>
+              <div class="addon-price">€150</div>
+            </div>
+
             <div class="addon-item disabled" data-name="Integrare facturare automată" data-price="50" data-requires="E-commerce">
               <div class="addon-checkbox"></div>
               <div class="addon-info">
@@ -363,18 +436,27 @@
               <div class="addon-price">€50</div>
             </div>
 
-            <div class="addon-item" data-name="Extra pagină" data-price="100" data-multi="true">
-              <div class="addon-checkbox"></div>
-              <div class="addon-info">
-                <div class="addon-name">Extra pagină</div>
-                <div class="addon-desc">Pagină suplimentară custom peste structura de bază. Prețul este per pagină.</div>
+            <div class="addon-item counter-addon" data-name="Extra pagină" data-price="100">
+              <div class="counter-addon-inner">
+                <div class="counter-addon-main">
+                  <div class="addon-checkbox"></div>
+                  <div class="addon-info">
+                    <div class="addon-name">Extra pagini</div>
+                    <div class="addon-desc">Pagină suplimentară custom peste structura de bază. Prețul este per pagină.</div>
+                  </div>
+                </div>
+                <div class="counter-controls">
+                  <button type="button" class="counter-btn" id="extraPagesMinus">−</button>
+                  <span class="counter-value" id="extraPagesValue">0</span>
+                  <button type="button" class="counter-btn" id="extraPagesPlus">+</button>
+                  <div class="addon-price">€100 / pagină</div>
+                </div>
               </div>
-              <div class="addon-price">€100 / pagină</div>
             </div>
           </div>
 
           <div class="dependency-note">
-            Integrarea de facturare automată se poate activa doar dacă este selectat și modulul e-commerce. Extra paginile se pot adăuga în multipli de €100 / pagină.
+            Integrarea de facturare automată se poate activa doar dacă este selectat și modulul e-commerce. Extra paginile se adaugă din butoanele plus / minus, în multipli de €100 / pagină.
           </div>
         </div>
 
@@ -414,34 +496,30 @@
     let extraPagesCount = 0;
 
     document.addEventListener('DOMContentLoaded', function () {
-      document.querySelectorAll('.addon-item').forEach(item => {
+      document.querySelectorAll('.addon-item:not(.counter-addon)').forEach(item => {
         item.addEventListener('click', function () {
           toggleAddon(this);
         });
       });
+
+      document.getElementById('extraPagesMinus').addEventListener('click', function (event) {
+        event.stopPropagation();
+        updateExtraPages(-1);
+      });
+
+      document.getElementById('extraPagesPlus').addEventListener('click', function (event) {
+        event.stopPropagation();
+        updateExtraPages(1);
+      });
+
       calculateTotal();
     });
 
     function toggleAddon(element) {
       const name = element.dataset.name;
       const requires = element.dataset.requires;
-      const isMulti = element.dataset.multi === 'true';
 
       if (requires && !selectedAddons.has(requires)) {
-        return;
-      }
-
-      if (isMulti) {
-        const value = prompt('Câte pagini extra vrei să incluzi?', extraPagesCount > 0 ? String(extraPagesCount) : '1');
-        if (value === null) return;
-
-        const parsed = parseInt(value, 10);
-        if (!Number.isInteger(parsed) || parsed < 1) return;
-
-        extraPagesCount = parsed;
-        selectedAddons.add(name);
-        element.classList.add('selected');
-        calculateTotal();
         return;
       }
 
@@ -473,6 +551,23 @@
       }
     }
 
+    function updateExtraPages(delta) {
+      extraPagesCount = Math.max(0, extraPagesCount + delta);
+      const extraPagesCard = document.querySelector('.counter-addon');
+      const extraPagesValue = document.getElementById('extraPagesValue');
+      extraPagesValue.textContent = String(extraPagesCount);
+
+      if (extraPagesCount > 0) {
+        selectedAddons.add('Extra pagină');
+        extraPagesCard.classList.add('active');
+      } else {
+        selectedAddons.delete('Extra pagină');
+        extraPagesCard.classList.remove('active');
+      }
+
+      calculateTotal();
+    }
+
     function calculateTotal() {
       let total = BASE_PRICE;
       const summaryList = document.getElementById('summaryList');
@@ -481,16 +576,15 @@
       document.querySelectorAll('.addon-item.selected').forEach(item => {
         const name = item.dataset.name;
         const price = parseInt(item.dataset.price, 10);
-
-        if (name === 'Extra pagină') {
-          const extraTotal = price * extraPagesCount;
-          total += extraTotal;
-          summaryHTML += `<li class="selected-item"><span>✓ Extra pagini (${extraPagesCount} x €${price})</span><span>€${extraTotal}</span></li>`;
-        } else {
-          total += price;
-          summaryHTML += `<li class="selected-item"><span>✓ ${name}</span><span>€${price}</span></li>`;
-        }
+        total += price;
+        summaryHTML += `<li class="selected-item"><span>✓ ${name}</span><span>€${price}</span></li>`;
       });
+
+      if (extraPagesCount > 0) {
+        const extraTotal = extraPagesCount * 100;
+        total += extraTotal;
+        summaryHTML += `<li class="selected-item"><span>✓ Extra pagini (${extraPagesCount} x €100)</span><span>€${extraTotal}</span></li>`;
+      }
 
       if (selectedAddons.has('E-commerce')) {
         summaryHTML += '<li class="note-item"><span>Notă</span><span>Facturarea automată poate fi activată</span></li>';
@@ -508,16 +602,15 @@
       document.querySelectorAll('.addon-item.selected').forEach(item => {
         const name = item.dataset.name;
         const price = parseInt(item.dataset.price, 10);
-
-        if (name === 'Extra pagină') {
-          const extraTotal = price * extraPagesCount;
-          total += extraTotal;
-          message += `• Extra pagini (${extraPagesCount} x €${price}): €${extraTotal}%0A`;
-        } else {
-          total += price;
-          message += `• ${name}: €${price}%0A`;
-        }
+        total += price;
+        message += `• ${name}: €${price}%0A`;
       });
+
+      if (extraPagesCount > 0) {
+        const extraTotal = extraPagesCount * 100;
+        total += extraTotal;
+        message += `• Extra pagini (${extraPagesCount} x €100): €${extraTotal}%0A`;
+      }
 
       message += `%0A*Total estimat: €${total.toLocaleString()}*%0A`;
       message += '%0A(Prețul nu include hosting-ul și eventualele costuri recurente de platformă / procesare plăți.)';
