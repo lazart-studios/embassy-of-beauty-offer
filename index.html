@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ofertă Lazart Studios | Embassy of Beauty</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0a0a;
+      --bg-card: #111111;
+      --bg-elevated: #1a1a1a;
+      --cyan: #0cc0df;
+      --cyan-light: #3dd5ef;
+      --cyan-dark: #0891b2;
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0a0;
+      --text-muted: #666666;
+      --border: #2a2a2a;
+      --warning: #f59e0b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      min-height: 100vh;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 920px; margin: 0 auto; padding: 40px 20px; }
+    .header { text-align: center; margin-bottom: 50px; }
+    .lazart-branding { display: flex; flex-direction: column; align-items: center; gap: 20px; margin-bottom: 30px; }
+    .lazart-logo-img { max-width: 180px; height: auto; }
+    .offer-badge {
+      background: linear-gradient(135deg, var(--cyan-dark) 0%, var(--cyan) 50%, var(--cyan-light) 100%);
+      color: var(--bg-dark);
+      padding: 10px 30px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: .9rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .client-info {
+      margin-top: 30px;
+      padding: 25px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .client-label { font-size: .8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; }
+    .client-name { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 600; }
+    .client-tagline { color: var(--text-secondary); font-size: 1rem; }
+    .divider { width: 60px; height: 2px; background: linear-gradient(90deg, transparent, var(--cyan), transparent); margin: 20px auto; }
+
+    .calculator-card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: var(--bg-elevated);
+      padding: 25px 30px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h2 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-header h2::before { content: '◆'; color: var(--cyan); }
+    .card-body { padding: 30px; }
+
+    .base-price {
+      background: linear-gradient(135deg, var(--bg-elevated) 0%, #1f1f1f 100%);
+      border: 1px solid var(--cyan-dark);
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+    }
+
+    .base-price-info { flex: 1; }
+    .base-price-info h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; color: var(--cyan); }
+    .base-price-amount { font-size: 2rem; font-weight: 700; color: var(--cyan); white-space: nowrap; }
+
+    .base-price ul {
+      color: var(--text-secondary);
+      font-size: .92rem;
+      margin-top: 10px;
+      padding-left: 18px;
+      line-height: 1.9;
+    }
+
+    .note {
+      margin: 10px 0 30px;
+      color: var(--text-muted);
+      font-size: .85rem;
+    }
+
+    .addons-section h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .addons-section h3::before { content: '+'; color: var(--cyan); font-weight: 300; }
+
+    .addons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 15px;
+      margin-bottom: 18px;
+    }
+
+    .addon-item {
+      display: flex;
+      align-items: center;
+      padding: 18px 15px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all .2s ease;
+      background: var(--bg-elevated);
+      position: relative;
+    }
+
+    .addon-item:hover {
+      border-color: var(--cyan-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(12, 192, 223, .1);
+    }
+
+    .addon-item.selected {
+      border-color: var(--cyan);
+      background: rgba(12, 192, 223, .08);
+    }
+
+    .addon-item.disabled {
+      opacity: .55;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+
+    .addon-item.disabled:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: var(--border);
+    }
+
+    .addon-checkbox {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--text-muted);
+      border-radius: 6px;
+      margin-right: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s ease;
+      flex-shrink: 0;
+    }
+
+    .addon-item.selected .addon-checkbox {
+      background: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    .addon-item.selected .addon-checkbox::after {
+      content: '✓';
+      color: var(--bg-dark);
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .addon-info { flex: 1; }
+    .addon-name { font-weight: 500; margin-bottom: 3px; }
+    .addon-desc { font-size: .8rem; color: var(--text-secondary); }
+    .addon-price { font-weight: 600; color: var(--cyan); font-size: 1.05rem; margin-left: 12px; }
+
+    .dependency-note {
+      margin-bottom: 26px;
+      padding: 14px 16px;
+      border: 1px solid rgba(245, 158, 11, .3);
+      background: rgba(245, 158, 11, .08);
+      border-radius: 10px;
+      color: #fcd34d;
+      font-size: .84rem;
+    }
+
+    .summary-preview {
+      background: var(--bg-elevated);
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      border-left: 3px solid var(--cyan);
+    }
+
+    .summary-preview h4 { font-weight: 600; margin-bottom: 15px; font-size: 1rem; }
+    .summary-list { list-style: none; font-size: .92rem; color: var(--text-secondary); }
+
+    .summary-list li {
+      padding: 8px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-list li.selected-item { color: var(--text-primary); }
+    .summary-list li.note-item { color: #fcd34d; font-size: .84rem; }
+
+    .total-section {
+      background: linear-gradient(135deg, var(--cyan-dark) 0%, var(--cyan) 50%, var(--cyan-light) 100%);
+      color: var(--bg-dark);
+      padding: 30px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 30px;
+    }
+
+    .total-label { font-size: 1.2rem; font-weight: 600; }
+    .total-amount { font-size: 2.5rem; font-weight: 700; }
+    .cta-section { margin-top: 20px; text-align: center; }
+
+    .cta-button {
+      background: transparent;
+      color: var(--cyan);
+      border: 2px solid var(--cyan);
+      padding: 18px 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all .3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .cta-button:hover {
+      background: var(--cyan);
+      color: var(--bg-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(12, 192, 223, .3);
+    }
+
+    .footer { text-align: center; padding: 50px 30px 30px; color: var(--text-muted); font-size: .9rem; }
+    .lazart-footer { font-family: 'Playfair Display', serif; color: var(--cyan); font-size: 1.2rem; margin-bottom: 10px; }
+    .footer a { color: var(--cyan); text-decoration: none; }
+
+    @media (max-width: 768px) {
+      .container { padding: 20px 15px; }
+      .lazart-logo-img { max-width: 140px; }
+      .client-name { font-size: 1.5rem; }
+      .base-price { flex-direction: column; }
+      .addons-grid { grid-template-columns: 1fr; }
+      .total-section { flex-direction: column; text-align: center; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="lazart-branding">
+        <img src="https://cdn.prod.website-files.com/6740c973a1263e8751de88e2/6740c973a1263e8751de8973_lazart_white_transp.avif" alt="Lazart Studios" class="lazart-logo-img">
+        <div class="offer-badge">Ofertă Personalizată</div>
+      </div>
+      <div class="client-info">
+        <div class="client-label">Ofertă pentru</div>
+        <h1 class="client-name">Embassy of Beauty</h1>
+        <p class="client-tagline">Clinicǎ de remodelare corporală · București</p>
+        <div class="divider"></div>
+        <p style="color: var(--text-secondary); font-size: .95rem; max-width: 620px; margin: 0 auto;">
+          Website elegant, clar și orientat spre conversie pentru prezentarea serviciilor, tarifelor și generarea de lead-uri pentru Embassy of Beauty.
+        </p>
+      </div>
+    </header>
+
+    <div class="calculator-card">
+      <div class="card-header"><h2>Calculator Ofertă Website</h2></div>
+      <div class="card-body">
+        <div class="base-price">
+          <div class="base-price-info">
+            <h3>Pachet de bază website</h3>
+            <ul>
+              <li>Pagina Acasă</li>
+              <li>Pagina Despre noi</li>
+              <li>Pagina Contact</li>
+              <li>Pagina Servicii</li>
+              <li>Pagina Tarife</li>
+              <li>Pagina Politici</li>
+              <li>Design modern, premium, mobile responsive</li>
+              <li>Formular contact + CTA-uri pentru conversie</li>
+              <li>SEO on-page de bază și structură clară</li>
+            </ul>
+          </div>
+          <div class="base-price-amount">€600</div>
+        </div>
+
+        <div class="note">
+          Prețul de bază include structura completă a site-ului de prezentare. Modulele extra se activează separat, în funcție de nevoile clinicii.
+        </div>
+
+        <div class="addons-section">
+          <h3>Module suplimentare</h3>
+          <div class="addons-grid">
+            <div class="addon-item" data-name="E-commerce" data-price="200">
+              <div class="addon-checkbox"></div>
+              <div class="addon-info">
+                <div class="addon-name">E-commerce</div>
+                <div class="addon-desc">Catalog produse + coș de cumpărături + checkout pentru vânzarea online a produselor clinicii.</div>
+              </div>
+              <div class="addon-price">€200</div>
+            </div>
+
+            <div class="addon-item" data-name="Blog" data-price="200">
+              <div class="addon-checkbox"></div>
+              <div class="addon-info">
+                <div class="addon-name">Blog</div>
+                <div class="addon-desc">Secțiune articole pentru educare, SEO și poziționare ca brand premium în nișa de body shaping.</div>
+              </div>
+              <div class="addon-price">€200</div>
+            </div>
+
+            <div class="addon-item" data-name="Chat live" data-price="100">
+              <div class="addon-checkbox"></div>
+              <div class="addon-info">
+                <div class="addon-name">Chat live</div>
+                <div class="addon-desc">Integrare chat live pentru întrebări rapide, lead capture și suport prospectiv.</div>
+              </div>
+              <div class="addon-price">€100</div>
+            </div>
+
+            <div class="addon-item disabled" data-name="Integrare facturare automată" data-price="50" data-requires="E-commerce">
+              <div class="addon-checkbox"></div>
+              <div class="addon-info">
+                <div class="addon-name">Integrare facturare automată</div>
+                <div class="addon-desc">Automatizare facturare pentru comenzile online. Disponibil doar împreună cu modulul e-commerce.</div>
+              </div>
+              <div class="addon-price">€50</div>
+            </div>
+
+            <div class="addon-item" data-name="Extra pagină" data-price="100" data-multi="true">
+              <div class="addon-checkbox"></div>
+              <div class="addon-info">
+                <div class="addon-name">Extra pagină</div>
+                <div class="addon-desc">Pagină suplimentară custom peste structura de bază. Prețul este per pagină.</div>
+              </div>
+              <div class="addon-price">€100 / pagină</div>
+            </div>
+          </div>
+
+          <div class="dependency-note">
+            Integrarea de facturare automată se poate activa doar dacă este selectat și modulul e-commerce. Extra paginile se pot adăuga în multipli de €100 / pagină.
+          </div>
+        </div>
+
+        <div class="summary-preview">
+          <h4>Rezumat selecție</h4>
+          <ul class="summary-list" id="summaryList">
+            <li class="selected-item"><span>✓ Pachet de bază website</span><span>€600</span></li>
+          </ul>
+        </div>
+
+        <div class="total-section">
+          <span class="total-label">Total estimat</span>
+          <span class="total-amount" id="totalPrice">€600</span>
+        </div>
+
+        <div class="cta-section">
+          <a href="#" onclick="sendWhatsAppOffer(); return false;" class="cta-button">
+            <span>Solicită oferta personalizată</span>
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="lazart-footer">Lazart Studios</div>
+      <p>Web Design & Development Premium</p>
+      <p style="margin-top: 15px;"><a href="https://lazart.ro" target="_blank">lazart.ro</a> | <a href="https://wa.me/40750210121" target="_blank">WhatsApp</a></p>
+      <p style="margin-top: 20px; font-size: .8rem; color: var(--text-muted);">Prețul nu include hosting-ul și eventualele costuri recurente de platformă / procesare plăți.</p>
+      <p style="margin-top: 10px; font-size: .8rem; color: var(--text-muted);">© 2026 Lazart Studios. Toate drepturile rezervate.</p>
+    </footer>
+  </div>
+
+  <script>
+    const BASE_PRICE = 600;
+    const selectedAddons = new Set();
+    let extraPagesCount = 0;
+
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.addon-item').forEach(item => {
+        item.addEventListener('click', function () {
+          toggleAddon(this);
+        });
+      });
+      calculateTotal();
+    });
+
+    function toggleAddon(element) {
+      const name = element.dataset.name;
+      const requires = element.dataset.requires;
+      const isMulti = element.dataset.multi === 'true';
+
+      if (requires && !selectedAddons.has(requires)) {
+        return;
+      }
+
+      if (isMulti) {
+        const value = prompt('Câte pagini extra vrei să incluzi?', extraPagesCount > 0 ? String(extraPagesCount) : '1');
+        if (value === null) return;
+
+        const parsed = parseInt(value, 10);
+        if (!Number.isInteger(parsed) || parsed < 1) return;
+
+        extraPagesCount = parsed;
+        selectedAddons.add(name);
+        element.classList.add('selected');
+        calculateTotal();
+        return;
+      }
+
+      if (selectedAddons.has(name)) {
+        selectedAddons.delete(name);
+        element.classList.remove('selected');
+      } else {
+        selectedAddons.add(name);
+        element.classList.add('selected');
+      }
+
+      if (name === 'E-commerce') {
+        syncBillingDependency();
+      }
+
+      calculateTotal();
+    }
+
+    function syncBillingDependency() {
+      const billing = document.querySelector('[data-name="Integrare facturare automată"]');
+      const hasEcommerce = selectedAddons.has('E-commerce');
+
+      if (hasEcommerce) {
+        billing.classList.remove('disabled');
+      } else {
+        billing.classList.add('disabled');
+        billing.classList.remove('selected');
+        selectedAddons.delete('Integrare facturare automată');
+      }
+    }
+
+    function calculateTotal() {
+      let total = BASE_PRICE;
+      const summaryList = document.getElementById('summaryList');
+      let summaryHTML = '<li class="selected-item"><span>✓ Pachet de bază website</span><span>€600</span></li>';
+
+      document.querySelectorAll('.addon-item.selected').forEach(item => {
+        const name = item.dataset.name;
+        const price = parseInt(item.dataset.price, 10);
+
+        if (name === 'Extra pagină') {
+          const extraTotal = price * extraPagesCount;
+          total += extraTotal;
+          summaryHTML += `<li class="selected-item"><span>✓ Extra pagini (${extraPagesCount} x €${price})</span><span>€${extraTotal}</span></li>`;
+        } else {
+          total += price;
+          summaryHTML += `<li class="selected-item"><span>✓ ${name}</span><span>€${price}</span></li>`;
+        }
+      });
+
+      if (selectedAddons.has('E-commerce')) {
+        summaryHTML += '<li class="note-item"><span>Notă</span><span>Facturarea automată poate fi activată</span></li>';
+      }
+
+      document.getElementById('totalPrice').textContent = `€${total.toLocaleString()}`;
+      summaryList.innerHTML = summaryHTML;
+    }
+
+    function sendWhatsAppOffer() {
+      let total = BASE_PRICE;
+      let message = '*Solicitare Ofertă - Embassy of Beauty*%0A%0A';
+      message += '*Pachet de bază:* €600%0A';
+
+      document.querySelectorAll('.addon-item.selected').forEach(item => {
+        const name = item.dataset.name;
+        const price = parseInt(item.dataset.price, 10);
+
+        if (name === 'Extra pagină') {
+          const extraTotal = price * extraPagesCount;
+          total += extraTotal;
+          message += `• Extra pagini (${extraPagesCount} x €${price}): €${extraTotal}%0A`;
+        } else {
+          total += price;
+          message += `• ${name}: €${price}%0A`;
+        }
+      });
+
+      message += `%0A*Total estimat: €${total.toLocaleString()}*%0A`;
+      message += '%0A(Prețul nu include hosting-ul și eventualele costuri recurente de platformă / procesare plăți.)';
+      window.open(`https://wa.me/40750210121?text=${message}`, '_blank');
+    }
+  </script>
+</body>
+</html>
